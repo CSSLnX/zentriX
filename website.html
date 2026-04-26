@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zentrix - #1 Executor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+            background: #0d0d0d;
+            color: #fff;
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        .container {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+        }
+
+        .content {
+            text-align: center;
+            z-index: 10;
+        }
+
+        .title {
+            font-size: 84px;
+            font-weight: 800;
+            margin-bottom: 12px;
+            color: #fff;
+            letter-spacing: -1px;
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            font-size: 18px;
+            color: #aaa;
+            margin-bottom: 56px;
+            max-width: 580px;
+            font-weight: 400;
+            line-height: 1.7;
+        }
+
+        .buttons-group {
+            display: flex;
+            gap: 14px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 13px 38px;
+            font-size: 15px;
+            font-weight: 700;
+            border: 1.5px solid #333;
+            background: transparent;
+            color: #fff;
+            cursor: pointer;
+            border-radius: 7px;
+            transition: all 0.25s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #e63946;
+            z-index: -1;
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.25s ease;
+        }
+
+        .btn:hover {
+            border-color: #e63946;
+        }
+
+        .btn:hover::before {
+            transform: scaleX(1);
+        }
+
+        .btn:hover {
+            color: #fff;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        footer {
+            position: fixed;
+            bottom: 24px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            color: #555;
+            font-size: 13px;
+            z-index: 5;
+        }
+
+        footer a {
+            color: #666;
+            text-decoration: none;
+            transition: color 0.2s ease;
+            pointer-events: none;
+            cursor: default;
+        }
+
+        footer a:hover {
+            color: #e63946;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.75);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+            animation: fadeIn 0.2s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a1a;
+            border: 1px solid #262626;
+            border-radius: 11px;
+            padding: 38px;
+            max-width: 500px;
+            width: 90%;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+            animation: modalSlideIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            font-size: 28px;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: #fff;
+            letter-spacing: -0.5px;
+        }
+
+        .modal-subheader {
+            font-size: 13px;
+            color: #888;
+            margin-bottom: 20px;
+            font-weight: 400;
+        }
+
+        .modal-body {
+            color: #aaa;
+            margin-bottom: 28px;
+            line-height: 1.7;
+            font-size: 15px;
+        }
+
+        .faq-item {
+            margin-bottom: 18px;
+            text-align: left;
+        }
+
+        .faq-item p {
+            margin: 0;
+        }
+
+        .faq-item strong {
+            color: #fff;
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-secondary {
+            flex: 1;
+            padding: 11px 20px;
+            background: transparent;
+            border: 1px solid #333;
+            color: #888;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .btn-secondary:hover {
+            border-color: #444;
+            color: #fff;
+            background: rgba(255, 255, 255, 0.03);
+        }
+
+        .btn-primary-modal {
+            flex: 1;
+            padding: 11px 20px;
+            background: #e63946;
+            border: none;
+            color: #fff;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 14px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary-modal:hover {
+            background: #d32f2f;
+            box-shadow: 0 8px 20px rgba(230, 57, 70, 0.3);
+        }
+
+        .btn-primary-modal:active {
+            transform: scale(0.96);
+        }
+
+        .close-btn {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 26px;
+            cursor: pointer;
+            transition: color 0.2s ease;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+        }
+
+        .close-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        @media (max-width: 768px) {
+            .title {
+                font-size: 56px;
+            }
+
+            .subtitle {
+                font-size: 16px;
+                margin-bottom: 40px;
+            }
+
+            .buttons-group {
+                gap: 10px;
+            }
+
+            .btn {
+                padding: 11px 28px;
+                font-size: 14px;
+            }
+
+            .modal-content {
+                padding: 28px;
+            }
+
+            .modal-header {
+                font-size: 24px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .title {
+                font-size: 42px;
+            }
+
+            .buttons-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="content">
+            <h1 class="title">Zentrix</h1>
+            <p class="subtitle">A powerful script executor aimed to give you the best scripting experience.</p>
+            <div class="buttons-group">
+                <button class="btn" id="downloadBtn">Download</button>
+                <button class="btn" id="discordBtn">Discord</button>
+                <button class="btn" id="faqBtn">FAQ</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 zentriX.vercel.app. All rights reserved.
+    </footer>
+
+    <div class="modal" id="downloadModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('downloadModal')">&times;</button>
+            <h2 class="modal-header">Download Zentrix</h2>
+            <p class="modal-subheader">Get the latest version</p>
+            <div class="modal-body">
+                Get instant access to the most powerful script executor. Download now and start scripting with Zentrix.
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('downloadModal')">Cancel</button>
+                <button class="btn-primary-modal" onclick="handleAction('download')">Download Now</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="discordModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('discordModal')">&times;</button>
+            <h2 class="modal-header">Join Us</h2>
+            <p class="modal-subheader">Connect with our community</p>
+            <div class="modal-body">
+                Connect with thousands of Zentrix users, get support, share scripts, and stay updated with the latest features and updates.
+            </div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeModal('discordModal')">Cancel</button>
+                <button class="btn-primary-modal" onclick="handleAction('discord')">Open Discord</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="faqModal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="closeModal('faqModal')">&times;</button>
+            <h2 class="modal-header">FAQ</h2>
+            <p class="modal-subheader">Frequently asked questions</p>
+            <div class="modal-body">
+                <div class="faq-item">
+                    <strong>How much does it cost?</strong>
+                    <p>Zentrix is completely free! No hidden costs, no subscriptions.</p>
+                </div>
+                <div class="faq-item">
+                    <strong>How much is the sUNC and UNC?</strong>
+                    <p>UNC is 98% and sUNC is 100%.</p>
+                </div>
+                <div class="faq-item">
+                    <strong>Is it keyless?</strong>
+                    <p>Yes, Zentrix is completely keyless.</p>
+                </div>
+                <div class="faq-item">
+                    <strong>Is it undetected?</strong>
+                    <p>Yes, Zentrix uses advanced detection avoidance techniques and is regularly updated.</p>
+                </div>
+                <div class="faq-item">
+                    <strong>How do I get started?</strong>
+                    <p>Download the latest version and join our Discord community for support and guides.</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn-primary-modal" onclick="closeModal('faqModal')" style="flex: 1;">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+            document.body.style.overflow = 'auto';
+        }
+
+        function handleAction(action) {
+            if (action === 'download') {
+                window.location.href = 'https://cdn.discordapp.com/attachments/1480046931677024266/1497892008277053563/pub.zip?ex=69ef2c24&is=69eddaa4&hm=44a8ddf587ab53194323c7b93b58cc8c6ebf63154da7bd1c593004c1b25de8d1';
+            } else if (action === 'discord') {
+                window.location.href = 'https://discord.gg/XDJx82dcvW';
+            }
+            closeModal(action + 'Modal');
+        }
+
+        document.getElementById('downloadBtn').addEventListener('click', () => openModal('downloadModal'));
+        document.getElementById('discordBtn').addEventListener('click', () => openModal('discordModal'));
+        document.getElementById('faqBtn').addEventListener('click', () => openModal('faqModal'));
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal(modal.id);
+                }
+            });
+        });
+
+        // Keyboard support
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal.active').forEach(modal => {
+                    closeModal(modal.id);
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+<body>
+    <div class="container">
+        <div class="content">
+            <h1 class="title">Zentrix</h1>
+            <p class="subtitle">A powerful script executor aimed to give you the best scripting experience.</p>
+            <div class="buttons-group">
+                <button class="btn" id="downloadBtn">Download</button>
+                <button class="btn" id="discordBtn">Discord</button>
+                <button class="btn" id="faqBtn">FAQ</button>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        © 2026 zentriX.vercel.app. All rights reserved.
+    </footer>
+
+
+
+    <script>
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function handleAction(action) {
+            if (action === 'download') {
+                window.location.href = 'https://cdn.discordapp.com/attachments/1480046931677024266/1497892008277053563/pub.zip?ex=69ef2c24&is=69eddaa4&hm=44a8ddf587ab53194323c7b93b58cc8c6ebf63154da7bd1c593004c1b25de8d1';
+            } else if (action === 'discord') {
+                window.location.href = 'https://discord.gg/XDJx82dcvW';
+            }
+            closeModal(action + 'Modal');
+        }
+
+        document.getElementById('downloadBtn').addEventListener('click', () => openModal('downloadModal'));
+        document.getElementById('discordBtn').addEventListener('click', () => openModal('discordModal'));
+        document.getElementById('faqBtn').addEventListener('click', () => openModal('faqModal'));
+
+        document.querySelectorAll('.modal').forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    closeModal(modal.id);
+                }
+            });
+        });
+    </script>
+</body>
+</html>
